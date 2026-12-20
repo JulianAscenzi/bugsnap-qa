@@ -7,6 +7,8 @@
 
 Least-privilege browser extension (Manifest V3) for QA and Frontend teams to capture user reproduction steps, console errors, failed `fetch`/`XHR` requests, and a tab screenshot—then export sanitized **Markdown**, **JSON**, or **Playwright** test drafts in one click.
 
+![BugSnap QA Demo](./assets/bugsnap-demo.gif)
+
 ## Why BugSnap QA?
 
 Bug reports often lack reproduction steps, failing API payloads, or environment details. BugSnap QA runs **100% locally** inside the browser and turns the last user interactions into a structured, sanitized report ready to paste into GitHub Issues, Jira, Slack, or a Playwright test suite.
