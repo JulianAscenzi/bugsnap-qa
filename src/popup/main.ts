@@ -1,8 +1,10 @@
 import { formatMarkdownReport, formatPlaywrightDraft } from "../core/formatter.js";
+import { redactUrl } from "../core/sanitizer.js";
 import type { BugReport } from "../types/bugReport.js";
 
 const statusEl = document.getElementById("status") as HTMLParagraphElement;
 const previewEl = document.getElementById("preview") as HTMLPreElement;
+const recordBtn = document.getElementById("record") as HTMLButtonElement;
 const copyMdBtn = document.getElementById("copy-md") as HTMLButtonElement;
 const copyPwBtn = document.getElementById("copy-pw") as HTMLButtonElement;
 const clearBtn = document.getElementById("clear") as HTMLButtonElement;
@@ -13,7 +15,7 @@ async function buildReport(): Promise<BugReport> {
 
   return {
     environment: {
-      url: tab?.url ?? "unknown",
+      url: tab?.url ? redactUrl(tab.url) : "unknown",
       title: tab?.title ?? "unknown",
       userAgent: navigator.userAgent,
       viewport: {
@@ -27,6 +29,19 @@ async function buildReport(): Promise<BugReport> {
     networkErrors: []
   };
 }
+
+recordBtn.addEventListener("click", async () => {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (!tab?.id) {
+    statusEl.textContent = "No active tab available.";
+    return;
+  }
+  await chrome.scripting.executeScript({
+    target: { tabId: tab.id },
+    files: ["content.js"]
+  });
+  statusEl.textContent = "Recording enabled for active tab (100% local).";
+});
 
 async function refreshPreview(): Promise<void> {
   const report = await buildReport();

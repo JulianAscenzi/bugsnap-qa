@@ -1,21 +1,23 @@
-import type { ConsoleErrorEntry, UserStep } from "../types/bugReport.js";
+import {
+  isValidRuntimeMessage,
+  sanitizeConsoleError,
+  sanitizeStep
+} from "../core/sanitizer.js";
 
 const MAX_ITEMS = 30;
 
-type IncomingMessage =
-  | { type: "RECORD_STEP"; payload: UserStep }
-  | { type: "RECORD_CONSOLE_ERROR"; payload: ConsoleErrorEntry }
-  | { type: "GET_SESSION_DATA" }
-  | { type: "CLEAR_SESSION_DATA" };
+chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) => {
+  if (!isValidRuntimeMessage(message)) {
+    return false;
+  }
 
-chrome.runtime.onMessage.addListener((message: IncomingMessage, _sender, sendResponse) => {
   if (message.type === "RECORD_STEP") {
-    void appendToStorage("steps", message.payload);
+    void appendToStorage("steps", sanitizeStep(message.payload));
     return false;
   }
 
   if (message.type === "RECORD_CONSOLE_ERROR") {
-    void appendToStorage("consoleErrors", message.payload);
+    void appendToStorage("consoleErrors", sanitizeConsoleError(message.payload));
     return false;
   }
 
