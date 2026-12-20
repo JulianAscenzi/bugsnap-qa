@@ -3,7 +3,8 @@ import {
   isValidRuntimeMessage,
   redactText,
   redactUrl,
-  sanitizeConsoleError
+  sanitizeConsoleError,
+  sanitizeNetworkError
 } from "../src/core/sanitizer.js";
 
 describe("sanitizer", () => {
@@ -41,6 +42,31 @@ describe("sanitizer", () => {
       })
     ).toBe(true);
     expect(isValidRuntimeMessage({ type: "RECORD_STEP", payload: { url: 123 } })).toBe(false);
+    expect(
+      isValidRuntimeMessage({
+        type: "RECORD_NETWORK_ERROR",
+        payload: {
+          timestamp: "2026-12-20T17:30:00.000Z",
+          method: "post",
+          url: "https://api.example.com/pay?token=abc",
+          status: 502,
+          durationMs: 124.7
+        }
+      })
+    ).toBe(true);
     expect(isValidRuntimeMessage({ type: "UNKNOWN_ACTION" })).toBe(false);
+  });
+
+  it("sanitizes failed network request entries", () => {
+    const sanitized = sanitizeNetworkError({
+      timestamp: "2026-12-20T17:30:00.000Z",
+      method: "post",
+      url: "https://api.example.com/pay?token=secret",
+      status: 500,
+      durationMs: 124.7
+    });
+    expect(sanitized.method).toBe("POST");
+    expect(sanitized.url).toBe("https://api.example.com/pay?token=REDACTED");
+    expect(sanitized.durationMs).toBe(125);
   });
 });

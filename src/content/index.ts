@@ -1,5 +1,9 @@
-import { sanitizeConsoleError, sanitizeStep } from "../core/sanitizer.js";
-import type { ConsoleErrorEntry, UserStep } from "../types/bugReport.js";
+import {
+  sanitizeConsoleError,
+  sanitizeNetworkError,
+  sanitizeStep
+} from "../core/sanitizer.js";
+import type { ConsoleErrorEntry, NetworkErrorEntry, UserStep } from "../types/bugReport.js";
 
 declare global {
   interface Window {
@@ -61,5 +65,34 @@ if (!window.__bugsnapQaInjected) {
       source: event.filename
     });
     void chrome.runtime.sendMessage({ type: "RECORD_CONSOLE_ERROR", payload: entry });
+  });
+
+  window.addEventListener("message", (event) => {
+    if (event.source !== window || typeof event.data !== "object" || event.data === null) {
+      return;
+    }
+    const data = event.data as { source?: unknown; type?: unknown; payload?: unknown };
+    if (data.source !== "bugsnap-qa-page-hook" || data.type !== "NETWORK_ERROR") {
+      return;
+    }
+    const p = data.payload as Partial<NetworkErrorEntry> | undefined;
+    if (
+      !p ||
+      typeof p.timestamp !== "string" ||
+      typeof p.method !== "string" ||
+      typeof p.url !== "string" ||
+      typeof p.status !== "number" ||
+      typeof p.durationMs !== "number"
+    ) {
+      return;
+    }
+    const sanitized = sanitizeNetworkError({
+      timestamp: p.timestamp,
+      method: p.method,
+      url: p.url,
+      status: p.status,
+      durationMs: p.durationMs
+    });
+    void chrome.runtime.sendMessage({ type: "RECORD_NETWORK_ERROR", payload: sanitized });
   });
 }
