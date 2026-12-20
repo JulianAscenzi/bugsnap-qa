@@ -71,3 +71,10 @@ export function formatPlaywrightDraft(report: BugReport): string {
   lines.push("  await expect(page).toHaveURL(/.*/);", "});");
   return lines.join("\n");
 }
+
+/**
+ * Serializes a BugReport into pretty-printed JSON for archival or issue attachments.
+ */
+export function formatJsonReport(report: BugReport): string {
+  return JSON.stringify(report, null, 2);
+}
