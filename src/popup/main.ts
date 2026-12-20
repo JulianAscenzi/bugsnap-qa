@@ -26,7 +26,7 @@ async function buildReport(): Promise<BugReport> {
     },
     steps: session?.steps ?? [],
     consoleErrors: session?.consoleErrors ?? [],
-    networkErrors: []
+    networkErrors: session?.networkErrors ?? []
   };
 }
 
@@ -39,6 +39,11 @@ recordBtn.addEventListener("click", async () => {
   await chrome.scripting.executeScript({
     target: { tabId: tab.id },
     files: ["content.js"]
+  });
+  await chrome.scripting.executeScript({
+    target: { tabId: tab.id },
+    files: ["pageHook.js"],
+    world: "MAIN"
   });
   statusEl.textContent = "Recording enabled for active tab (100% local).";
 });

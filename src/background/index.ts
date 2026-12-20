@@ -1,6 +1,7 @@
 import {
   isValidRuntimeMessage,
   sanitizeConsoleError,
+  sanitizeNetworkError,
   sanitizeStep
 } from "../core/sanitizer.js";
 
@@ -21,18 +22,24 @@ chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) =
     return false;
   }
 
+  if (message.type === "RECORD_NETWORK_ERROR") {
+    void appendToStorage("networkErrors", sanitizeNetworkError(message.payload));
+    return false;
+  }
+
   if (message.type === "GET_SESSION_DATA") {
-    chrome.storage.local.get(["steps", "consoleErrors"], (data) => {
+    chrome.storage.local.get(["steps", "consoleErrors", "networkErrors"], (data) => {
       sendResponse({
         steps: data.steps ?? [],
-        consoleErrors: data.consoleErrors ?? []
+        consoleErrors: data.consoleErrors ?? [],
+        networkErrors: data.networkErrors ?? []
       });
     });
     return true;
   }
 
   if (message.type === "CLEAR_SESSION_DATA") {
-    chrome.storage.local.set({ steps: [], consoleErrors: [] }, () => {
+    chrome.storage.local.set({ steps: [], consoleErrors: [], networkErrors: [] }, () => {
       sendResponse({ ok: true });
     });
     return true;

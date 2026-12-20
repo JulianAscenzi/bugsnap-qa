@@ -1,4 +1,8 @@
-import type { ConsoleErrorEntry, UserStep } from "../types/bugReport.js";
+import type {
+  ConsoleErrorEntry,
+  NetworkErrorEntry,
+  UserStep
+} from "../types/bugReport.js";
 
 const SENSITIVE_QUERY_KEYS = new Set([
   "token",
@@ -20,6 +24,7 @@ const SENSITIVE_QUERY_KEYS = new Set([
 export type RuntimeMessage =
   | { type: "RECORD_STEP"; payload: UserStep }
   | { type: "RECORD_CONSOLE_ERROR"; payload: ConsoleErrorEntry }
+  | { type: "RECORD_NETWORK_ERROR"; payload: NetworkErrorEntry }
   | { type: "GET_SESSION_DATA" }
   | { type: "CLEAR_SESSION_DATA" };
 
@@ -71,6 +76,16 @@ export function sanitizeConsoleError(entry: ConsoleErrorEntry): ConsoleErrorEntr
   };
 }
 
+export function sanitizeNetworkError(entry: NetworkErrorEntry): NetworkErrorEntry {
+  return {
+    timestamp: entry.timestamp,
+    method: entry.method.toUpperCase().slice(0, 16),
+    url: redactUrl(entry.url),
+    status: Number.isFinite(entry.status) ? entry.status : 0,
+    durationMs: Number.isFinite(entry.durationMs) ? Math.max(0, Math.round(entry.durationMs)) : 0
+  };
+}
+
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
@@ -99,6 +114,17 @@ export function isValidRuntimeMessage(message: unknown): message is RuntimeMessa
   if (message.type === "RECORD_CONSOLE_ERROR" && isObject(message.payload)) {
     const p = message.payload;
     return typeof p.timestamp === "string" && typeof p.message === "string";
+  }
+
+  if (message.type === "RECORD_NETWORK_ERROR" && isObject(message.payload)) {
+    const p = message.payload;
+    return (
+      typeof p.timestamp === "string" &&
+      typeof p.method === "string" &&
+      typeof p.url === "string" &&
+      typeof p.status === "number" &&
+      typeof p.durationMs === "number"
+    );
   }
 
   return false;
