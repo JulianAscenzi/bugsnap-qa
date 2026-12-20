@@ -28,20 +28,24 @@ chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) =
   }
 
   if (message.type === "GET_SESSION_DATA") {
-    chrome.storage.local.get(["steps", "consoleErrors", "networkErrors"], (data) => {
+    chrome.storage.local.get(["steps", "consoleErrors", "networkErrors", "screenshotDataUrl"], (data) => {
       sendResponse({
         steps: data.steps ?? [],
         consoleErrors: data.consoleErrors ?? [],
-        networkErrors: data.networkErrors ?? []
+        networkErrors: data.networkErrors ?? [],
+        screenshotDataUrl: typeof data.screenshotDataUrl === "string" ? data.screenshotDataUrl : undefined
       });
     });
     return true;
   }
 
   if (message.type === "CLEAR_SESSION_DATA") {
-    chrome.storage.local.set({ steps: [], consoleErrors: [], networkErrors: [] }, () => {
-      sendResponse({ ok: true });
-    });
+    chrome.storage.local.set(
+      { steps: [], consoleErrors: [], networkErrors: [], screenshotDataUrl: null },
+      () => {
+        sendResponse({ ok: true });
+      }
+    );
     return true;
   }
 

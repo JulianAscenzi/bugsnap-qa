@@ -36,4 +36,5 @@ export interface BugReport {
   steps: UserStep[];
   consoleErrors: ConsoleErrorEntry[];
   networkErrors: NetworkErrorEntry[];
+  screenshotDataUrl?: string;
 }

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { formatMarkdownReport, formatPlaywrightDraft } from "../src/core/formatter.js";
+import {
+  formatJsonReport,
+  formatMarkdownReport,
+  formatPlaywrightDraft
+} from "../src/core/formatter.js";
 import type { BugReport } from "../src/types/bugReport.js";
 
 const sampleReport: BugReport = {
@@ -49,5 +53,16 @@ describe("formatter", () => {
     const draft = formatPlaywrightDraft(sampleReport);
     expect(draft).toContain('await page.goto("https://app.example.com/checkout");');
     expect(draft).toContain('await page.locator("[data-testid=\\"pay-btn\\"]").click();');
+  });
+
+  it("serializes the full bug report as JSON including optional screenshot", () => {
+    const json = formatJsonReport({
+      ...sampleReport,
+      screenshotDataUrl: "data:image/png;base64,iVBORw0KGgo="
+    });
+    const parsed = JSON.parse(json) as BugReport;
+    expect(parsed.environment.url).toBe("https://app.example.com/checkout");
+    expect(parsed.networkErrors).toHaveLength(1);
+    expect(parsed.screenshotDataUrl).toBe("data:image/png;base64,iVBORw0KGgo=");
   });
 });
