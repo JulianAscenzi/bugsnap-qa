@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "BugSnap QA",
+  "version": "0.1.0",
+  "description": "Capture user steps, console errors, failed network requests, and export team-ready Markdown, JSON, or Playwright bug reports.",
+  "permissions": ["activeTab", "storage", "tabs"],
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "BugSnap QA"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
